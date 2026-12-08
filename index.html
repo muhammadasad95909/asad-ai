@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASAD AI</title>
+    <style>
+        body {
+            background: #111827;
+            color: white;
+            font-family: Arial;
+            text-align: center;
+            padding: 40px 15px;
+        }
+        h1 {
+            color: #38bdf8;
+        }
+        .chat {
+            max-width: 600px;
+            margin: auto;
+            background: #1f2937;
+            padding: 20px;
+            border-radius: 15px;
+        }
+        input {
+            width: 70%;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+        }
+        button {
+            padding: 12px;
+            background: #0284c7;
+            color: white;
+            border: none;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <h1>ASAD AI</h1>
+    <p>Your Personal AI Assistant</p>
+    <div class="chat">
+        <h2>Welcome to ASAD AI!</h2>
+        <input id="question" placeholder="Ask me anything...">
+        <button onclick="ask()">Send</button>
+        <p id="answer"></p>
+    </div>
+    <script>
+        function ask() {
+            let q = document.getElementById("question").value;
+            document.getElementById("answer").innerText =
+                "Your question: " + q;
+        }
+    </script>
+</body>
+</html>
