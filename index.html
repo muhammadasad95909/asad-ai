@@ -2,57 +2,477 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ASAD AI</title>
-    <style>
-        body {
-            background: #111827;
-            color: white;
-            font-family: Arial;
-            text-align: center;
-            padding: 40px 15px;
-        }
-        h1 {
-            color: #38bdf8;
-        }
-        .chat {
-            max-width: 600px;
-            margin: auto;
-            background: #1f2937;
-            padding: 20px;
-            border-radius: 15px;
-        }
-        input {
-            width: 70%;
-            padding: 12px;
-            border-radius: 8px;
-            border: none;
-        }
-        button {
-            padding: 12px;
-            background: #0284c7;
-            color: white;
-            border: none;
-            border-radius: 8px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASAD AI</title>
+<style>
+body {
+    background: #111827;
+    color: white;
+    font-family: Arial;
+    text-align: center;
+    padding: 40px 15px;
+}
+h1 { color: #38bdf8; }
+.chat {
+    max-width: 600px;
+    margin: auto;
+    background: #1f2937;
+    padding: 20px;
+    border-radius: 15px;
+}
+input {
+    width: 70%;
+    padding: 12px;
+    border-radius: 8px;
+    border: none;
+}
+button {
+    padding: 12px;
+    background: #0284c7;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+#answer {
+    white-space: pre-wrap;
+    text-align: left;
+}
+.loader {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 3px solid #38bdf8;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+</style>
 </head>
+
 <body>
-    <h1>ASAD AI</h1>
-    <p>Your Personal AI Assistant</p>
-    <div class="chat">
-        <h2>Welcome to ASAD AI!</h2>
-        <input id="question" placeholder="Ask me anything...">
-        <button onclick="ask()">Send</button>
-        <p id="answer"></p>
-    </div>
-    <script>
-        function ask() {
-            let q = document.getElementById("question").value;
-            document.getElementById("answer").innerText =
-                "Your question: " + q;
+
+<div style="position:fixed; left:0; top:0; width:220px; height:100vh; background:#1f2937; padding:15px; box-sizing:border-box; text-align:left; overflow-y:auto;">
+
+    <h2 style="color:#38bdf8;">ASAD AI</h2>
+
+    <button onclick="newChat()">＋ New Chat</button>
+
+    <h3 style="color:white;">Recents</h3>
+    <div id="historyList"></div>
+
+    <hr>
+
+    <h3 style="color:white;">Memory</h3>
+    <div id="memorySidebar"></div>
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+   
+    
+
+
+
+
+    
+
+
+
+
+
+
+
+<div class="chat">
+    <h2>Welcome to ASAD AI!</h2>
+    
+<div class="input-row">
+    <label for="imageInput">＋</label>
+    <input type="file" id="imageInput" accept="image/*" hidden>
+    <input id="question" placeholder="Ask me anything...">
+    <button type="button" id="micButton">🎤 بولیں</button>
+    <button onclick="ask()">Send</button>
+</div>
+
+    <p id="answer"></p>
+<div id="loading" style="display:none; color:#38bdf8; margin-top:15px;">
+    <span class="loader"></span> ASAD AI سوچ رہا ہے...
+</div>
+
+<script>
+const answer = document.getElementById("answer");
+const loading = document.getElementById("loading");
+const micButton = document.getElementById("micButton");
+
+const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+if (SpeechRecognition) {
+    const recognition = new SpeechRecognition();
+    recognition.lang = "ur-PK";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+  micButton.onclick = () => {
+    micButton.textContent = "🎙️";
+    recognition.start();
+};  
+      
+        
+    
+
+    recognition.onresult = (event) => {
+        document.getElementById("question").value =
+            event.results[0][0].transcript;
+    };
+
+    recognition.onend = () => {
+        micButton.textContent = "🎤";
+    };
+
+    recognition.onerror = () => {
+        micButton.textContent = "🎤 دوبارہ بولیں";
+    };
+} else {
+    micButton.disabled = true;
+    micButton.textContent = "Microphone not supported";
+}
+
+const speakButton = document.createElement("button");
+speakButton.textContent = "🔊";
+speakButton.hidden = true;
+answer.after(speakButton);
+
+speakButton.onclick = () => {
+    const speech = new SpeechSynthesisUtterance(answer.innerText);
+    speech.lang = "ur-PK";
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(speech);
+};
+ 
+let chatHistory = JSON.parse(
+    localStorage.getItem("asadChatHistory") || "[]"
+);
+
+function saveHistory(question, reply) {
+    chatHistory.unshift({
+        question: question,
+        answer: reply,
+        date: new Date().toLocaleString()
+    });
+
+    localStorage.setItem(
+        "asadChatHistory",
+        JSON.stringify(chatHistory)
+    );
+}
+
+
+
+function showHistory() {
+    const list = document.getElementById("historyList");
+    list.innerHTML = "";
+
+    chatHistory.forEach((item) => {
+        const div = document.createElement("div");
+        div.style.padding = "10px";
+        div.style.margin = "8px";
+        div.style.background = "#374151";
+        div.style.borderRadius = "8px";
+
+        div.innerText = item.question + "\n" + item.answer;
+        list.appendChild(div);
+    });
+} 
+function newChat() {
+    document.getElementById("question").value = "";
+    document.getElementById("imageInput").value = "";
+    answer.innerText = "";
+    speakButton.hidden = true;
+}
+
+
+
+
+
+
+
+
+async function ask() {
+   
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ const q = document.getElementById("question").value.trim();
+    const image = document.getElementById("imageInput").files[0];
+if (!q && !image) return;
+loading.style.display = "block";   
+
+ answer.innerText = "ASAD AI is thinking...";
+
+    try {
+        let response;
+        if (image) {
+            const form = new FormData();
+            form.append("image", image);
+            form.append("question", q || "Describe this image.");
+            response = await fetch("/vision", {method: "POST", body: form});
+        } else {
+            if (!q) return;
+            response = await fetch("/chat", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({question: q})
+            });
         }
-    </script>
+        const data = await response.json();
+        loading.style.display = "none";
+   answer.innerText = data.answer || "No answer received.";
+     speakButton.hidden = false;
+saveHistory(q, answer.innerText);
+
+
+    } catch (error) {
+        loading.style.display = "none";    
+    answer.innerText = "Connection error. Please try again.";
+    } 
+}
+async function handleAuth() {
+    const mode = document.getElementById("authMode").value;
+
+    if (mode === "login") {
+        await loginUser();
+    } else {
+        await registerUser();
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+async function registerUser() {
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value;
+
+    const response = await fetch("/register", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({username, password})
+    });
+
+    const data = await response.json();
+    document.getElementById("authMessage").textContent =
+         
+
+data.message || data.error;
+if (response.ok) {
+    loadMemories();
+}
+
+
+
+
+
+
+
+}
+
+async function loginUser() {
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value;
+
+    const response = await fetch("/login", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({username, password})
+    });
+
+    const data = await response.json();
+    document.getElementById("authMessage").textContent =
+        data.message || data.error;
+}
+
+async function logoutUser() {
+    const response = await fetch("/logout", {
+        method: "POST"
+    });
+
+    const data = await response.json();
+    document.getElementById("authMessage").textContent = data.message;
+}
+
+async function saveMemory() {
+    const memory = document.getElementById("memoryInput").value.trim();
+
+    const response = await fetch("/memory", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({memory})
+    });
+
+    const data = await response.json();
+    alert(data.message || data.error);
+
+    if (response.ok) {
+        document.getElementById("memoryInput").value = "";
+        loadMemories();
+    }
+}
+
+async function loadMemories() {
+    const response = await fetch("/memory");
+    const data = await response.json();
+
+    const list = document.getElementById("memorySidebar");
+    list.innerHTML = "";
+
+    if (!response.ok) {
+        list.textContent = data.error || "Please login first";
+        return;
+    }
+
+    data.forEach(item => {
+        const div = document.createElement("div");
+        div.textContent = item.memory + " ";
+
+        const button = document.createElement("button");
+        button.textContent = "Delete";
+
+        button.onclick = async () => {
+            const result = await fetch("/memory/" + item.id, {
+                method: "DELETE"
+            });
+            if (result.ok) loadMemories();
+        };
+
+        div.appendChild(button);
+        list.appendChild(div);
+    });
+}
+
+
+
+</script>
+
+   
+
+   
+
+    
+    
+
+    
+
+
+<button onclick="document.getElementById('authPanel').style.display='block'"
+style="position:fixed; top:15px; right:20px; z-index:1000;">
+Login / Sign Up
+</button>
+
+<div id="authPanel" style="display:none; position:fixed; top:60px; right:20px; z-index:1001; background:#1f2937; padding:20px; border-radius:10px; color:white;">
+
+    <select id="authMode">
+        <option value="login">Login</option>
+        <option value="signup">Sign Up</option>
+    </select>
+
+    <br><br>
+
+    <input id="username" placeholder="Username">
+    <br><br>
+
+    <input id="password" type="password" placeholder="Password">
+    <br><br>
+
+    <button onclick="handleAuth()">Continue</button>
+
+    <p id="authMessage"></p>
+
+    <button onclick="document.getElementById('authPanel').style.display='none'">Close</button>
+
+</div>
+
+    
+
+    
+
+    
+    
+    
+
+        
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 </body>
 </html>
